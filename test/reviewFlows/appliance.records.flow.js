@@ -91,6 +91,33 @@ export async function verifyNotSentToGovernments() {
   }
 }
 
+/**
+ * Checks an accepted appliance's record: one Pending record, sent to every country for a
+ * decision, from the application it was reviewed in.
+ */
+export async function verifyPendingRecord({
+  modelName,
+  applianceName,
+  applicationReference
+}) {
+  await findRecord(modelName)
+  await Records.verifyStatusByName(modelName, listStatus.accepted)
+  await Records.viewByName(modelName)
+
+  await Record.verifyPageLoaded(applianceName)
+  await Record.verifyApplianceStatus(recordStatus.accepted)
+  for (const country of COUNTRIES) {
+    await Record.verifyCountryStatus(country, 'Awaiting decision')
+  }
+  expect(await Record.getApplicationReference()).toBe(applicationReference)
+
+  await Record.viewDetail('Action history')
+  await History.verifyPageLoaded(applianceName)
+  await History.verifyActionListed(historyActions.accepted)
+  await History.verifyActionListed(historyActions.sent)
+  await History.verifyActionNotListed(historyActions.rejected)
+}
+
 /** The application has left both the New and In progress lists. */
 export async function verifyApplicationClosed(applicationReference) {
   await Applications.open()
