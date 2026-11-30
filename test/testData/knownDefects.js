@@ -8,6 +8,16 @@ export const KNOWN_DEFECTS = {
     summary:
       'Check appliance details shows "Not provided" for the multifuel answer the manufacturer submitted'
   },
+  permittedFuelsTypo: {
+    id: 'KD-002',
+    summary:
+      'The error shown when the wood question on Check permitted fuels is unanswered contains a typo ("cerified")'
+  },
+  instructionManualNotice: {
+    id: 'KD-003',
+    summary:
+      'The instruction manual review page does not show the notice "These details will be published to the public listing for <appliance>."'
+  },
   reviewHomeBreadcrumb: {
     id: 'KD-004',
     summary:
@@ -32,5 +42,15 @@ export const KNOWN_DEFECTS = {
     id: 'KD-008',
     summary:
       'The Application details page of a rejected appliance record (rejected with or without a partial review) shows "Sorry, there is a problem with the service"'
+  },
+  blockedReasonsAlwaysBoth: {
+    id: 'KD-009',
+    summary:
+      'The Incomplete review page lists both requirements (documents Passed and listing Completed) even when one of them is already met'
+  },
+  partialReviewStillNotStarted: {
+    id: 'KD-010',
+    summary:
+      'An appliance with some review tasks done still shows "Not started" on the application review page instead of "In progress"'
   }
 }

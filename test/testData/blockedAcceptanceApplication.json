@@ -1,0 +1,124 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "blocking-and-recovery",
+      "companyName": "TestCompany Blocked Recovery Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "journey",
+          "decision": "accept",
+          "modelName": "BlockedJourney",
+          "modelNumber": "7001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "documents-incomplete",
+          "decision": "accept",
+          "modelName": "BlockedDocuments",
+          "modelNumber": "7002",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "9",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "listing-incomplete",
+          "decision": "accept",
+          "modelName": "BlockedListing",
+          "modelNumber": "7003",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "12",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    },
+    {
+      "id": "failed-evidence",
+      "companyName": "TestCompany Failed Evidence Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "fail-technicalDrawings",
+          "decision": "accept",
+          "modelName": "FailedDrawings",
+          "modelNumber": "7101",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "6",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "fail-conformityMark",
+          "decision": "accept",
+          "modelName": "FailedMark",
+          "modelNumber": "7102",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "10",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "fail-instructionManual",
+          "decision": "accept",
+          "modelName": "FailedManual",
+          "modelNumber": "7103",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "8",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "fail-multiple",
+          "decision": "accept",
+          "modelName": "FailedMultiple",
+          "modelNumber": "7104",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "7",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "fail-then-reject",
+          "decision": "reject",
+          "modelName": "FailedThenRejected",
+          "modelNumber": "7105",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "11",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}
