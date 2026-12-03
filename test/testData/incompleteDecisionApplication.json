@@ -1,0 +1,143 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "two-appliances-recover-accept",
+      "companyName": "TestCompany Decision Accept Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "decided-first",
+          "decision": "accept",
+          "phase": "before",
+          "modelName": "DecisionAcceptFirst",
+          "modelNumber": "6001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "undecided",
+          "decision": "accept",
+          "phase": "after",
+          "modelName": "DecisionAcceptLast",
+          "modelNumber": "6002",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "9",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    },
+    {
+      "id": "two-appliances-recover-reject",
+      "companyName": "TestCompany Decision Reject Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "decided-first",
+          "decision": "accept",
+          "phase": "before",
+          "modelName": "DecisionRejectFirst",
+          "modelNumber": "6101",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "6",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "undecided",
+          "decision": "reject",
+          "phase": "after",
+          "modelName": "DecisionRejectLast",
+          "modelNumber": "6102",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "11",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    },
+    {
+      "id": "four-appliances-staged",
+      "companyName": "TestCompany Decision Staged Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "undecided-partial",
+          "decision": "accept",
+          "phase": "after",
+          "reviewBeforeDeciding": true,
+          "modelName": "DecisionStagedPartial",
+          "modelNumber": "6201",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "4",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "decided-first",
+          "decision": "accept",
+          "phase": "before",
+          "modelName": "DecisionStagedAccepted",
+          "modelNumber": "6202",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "8",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "decided-first",
+          "decision": "reject",
+          "phase": "before",
+          "modelName": "DecisionStagedRejected",
+          "modelNumber": "6203",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "12",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "undecided",
+          "decision": "reject",
+          "phase": "after",
+          "reviewBeforeDeciding": true,
+          "modelName": "DecisionStagedLast",
+          "modelNumber": "6204",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "7",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}

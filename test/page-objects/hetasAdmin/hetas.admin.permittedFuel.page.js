@@ -58,6 +58,10 @@ class PermittedFuelPage {
     await this.cancelLink.click()
   }
 
+  async isBurnsWoodYesSelected() {
+    return this.burnsWoodYesRadio.isSelected()
+  }
+
   //
   // ===== ASSERTIONS =====
   //

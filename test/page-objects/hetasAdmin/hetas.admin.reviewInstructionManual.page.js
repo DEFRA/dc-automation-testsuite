@@ -86,6 +86,18 @@ class ReviewInstructionManualPage {
     await this.publicationYearInput.setValue(year)
   }
 
+  async getManualTitle() {
+    return this.manualTitleInput.getValue()
+  }
+
+  async getPublicationDate() {
+    return {
+      day: await this.publicationDayInput.getValue(),
+      month: await this.publicationMonthInput.getValue(),
+      year: await this.publicationYearInput.getValue()
+    }
+  }
+
   async markAsPassed() {
     await this.markAsPassedButton.click()
   }

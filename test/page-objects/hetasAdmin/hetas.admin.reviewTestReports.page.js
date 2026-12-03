@@ -66,6 +66,16 @@ class ReviewTestReportsPage {
     await this.smokeEmissionLowInput.setValue(smokeEmissionLow)
   }
 
+  async getTestResults() {
+    return {
+      ratedOutput: await this.ratedOutputInput.getValue(),
+      testedOutput: await this.testedOutputInput.getValue(),
+      testedOutputLow: await this.testedOutputLowInput.getValue(),
+      smokeEmission: await this.smokeEmissionInput.getValue(),
+      smokeEmissionLow: await this.smokeEmissionLowInput.getValue()
+    }
+  }
+
   async markAsPassed() {
     await this.markAsPassedButton.click()
   }
