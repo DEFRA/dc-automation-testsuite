@@ -75,6 +75,37 @@
           "variantOfCertifiedAppliance": false
         }
       ]
+    },
+    {
+      "id": "two-partial-appliances",
+      "companyName": "TestCompany Save Resume Pair Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "partial-a",
+          "decision": "accept",
+          "modelName": "SaveResumePairA",
+          "modelNumber": "5201",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "6",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "partial-b",
+          "decision": "accept",
+          "modelName": "SaveResumePairB",
+          "modelNumber": "5202",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "10",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
     }
   ]
 }

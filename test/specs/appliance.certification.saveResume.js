@@ -5,6 +5,12 @@ import {
   PARTIAL_STATUS
 } from '../testData/appliance.blocked.messages.js'
 import { KNOWN_DEFECTS } from '../testData/knownDefects.js'
+import { applianceReviewDefaults as review } from '../testData/appliance.review.defaults.js'
+import * as data from '../testData/appliance.review.validation.js'
+import {
+  EDITED_TEST_RESULTS,
+  VERSION_NAME
+} from '../testData/appliance.resume.data.js'
 import { knownDefect } from '../utils/knownDefect.js'
 import { labelSeverity } from '../utils/allure.helpers.js'
 import {
@@ -31,11 +37,18 @@ import {
 } from '../reviewFlows/appliance.application.decision.flow.js'
 import {
   comeBackLaterFromApplication,
+  editSavedManualTitle,
+  editSavedTestResults,
+  passInstructionManualWithVersion,
   reopenAppliance,
   resumeFromInProgressList,
   resumeInFreshSession,
   saveApplianceAndLeave,
+  verifyResumedFormsStillValidate,
   verifySavedEntries,
+  verifySavedManual,
+  verifySavedTestResults,
+  verifyTestResultsNotEntered,
   verifyUnsavedEntriesAreDiscarded
 } from '../reviewFlows/appliance.resume.flow.js'
 import {
@@ -63,6 +76,7 @@ const ENTRY_KEYS = [
 
 const TEST_REPORTS = evidenceTask('testReports')
 const TECHNICAL_DRAWINGS = evidenceTask('technicalDrawings')
+const CONFORMITY_MARK = evidenceTask('conformityMark')
 
 // The subset of tasks the partly reviewed appliance has done when it is first saved
 const SAVED_SUBSET = {
@@ -77,7 +91,9 @@ const FAILED_TEST_REPORTS = { ...COMPLETE_STATUSES, [TEST_REPORTS]: 'Failed' }
  * tasks, then by coming back to the application later, then in a new browser session. Appliances
  * carry a `role`: in the mixed scenario one is partly reviewed, one is accepted before any save
  * and one is untouched; the single-appliance scenario covers the boundaries of nothing done, a
- * failed review and everything done but undecided. Tests share one application and run in order.
+ * failed review and everything done but undecided; the paired scenario saves two appliances
+ * separately, checks resumed forms still validate and edits saved entries. Tests share one
+ * application and run in order.
  */
 const applications = loadApplianceApplications(DATASET)
 
@@ -473,6 +489,189 @@ for (const application of applications) {
             applianceName: boundaryName()
           })
 
+          await finishApplicationAndVerifyRecords()
+        })
+      })
+    }
+
+    const partialA = roleOf('partial-a')
+    const partialB = roleOf('partial-b')
+    if (partialA && partialB) {
+      const nameA = () => nameOf(partialA)
+      const nameB = () => nameOf(partialB)
+      const savedA = {
+        [TEST_REPORTS]: 'Passed',
+        'Review instruction manual': 'Passed',
+        'Enter additional conditions': 'Completed'
+      }
+      const savedB = {
+        [TECHNICAL_DRAWINGS]: 'Passed',
+        [CONFORMITY_MARK]: 'Passed',
+        'Check permitted fuels': 'Completed'
+      }
+      const longTitle = data.characters(data.MANUAL_TITLE_LIMIT)
+
+      describe('Step 2: Come back to this later before any appliance is started', () => {
+        labelSeverity('critical')
+
+        it('Boundary: with no appliance touched the application stays In progress and every appliance is untouched', async () => {
+          await openApplicationReview()
+
+          await comeBackLaterFromApplication({
+            applicationReference,
+            reviewer
+          })
+
+          await resumeFromInProgressList(applicationReference)
+          await verifyDecisions([])
+          for (const appliance of [partialA, partialB]) {
+            await openAppliance(appliance)
+            await verifyTaskStatuses({})
+          }
+        })
+      })
+
+      describe('Step 2: two appliances each save their own subset of tasks', () => {
+        labelSeverity('critical')
+
+        it('HETAS saves the first appliance with test results, a manual with a version name and additional conditions', async () => {
+          await openAppliance(partialA)
+
+          await passEvidence(nameA(), 'testReports')
+          await passInstructionManualWithVersion(nameA())
+          await completeListingTask(nameA(), 'additionalConditions', partialA)
+          await verifyTaskStatuses(savedA)
+
+          await saveApplianceAndLeave(applicationReference)
+        })
+
+        it('HETAS saves the second appliance with technical drawings, the conformity mark and permitted fuels', async () => {
+          await openAppliance(partialB)
+
+          await passEvidence(nameB(), 'technicalDrawings')
+          await passEvidence(nameB(), 'conformityMark')
+          await completeListingTask(nameB(), 'permittedFuels', partialB)
+          await verifyTaskStatuses(savedB)
+
+          await saveApplianceAndLeave(applicationReference)
+        })
+
+        it('Boundary: each appliance keeps only its own progress and entries', async () => {
+          await openAppliance(partialA)
+          await verifyTaskStatuses(savedA)
+
+          await openAppliance(partialB)
+          await verifyTaskStatuses(savedB)
+          await verifyTestResultsNotEntered(nameB())
+        })
+
+        // Registered here, not in a nested suite: Mocha runs nested suites after a suite's own tests
+        knownDefect(KNOWN_DEFECTS.partialReviewStillNotStarted, async () => {
+          await openApplicationReview()
+
+          const status = await ApplicationReview.getApplianceStatus(nameA())
+          expect(status).toBe(PARTIAL_STATUS)
+        })
+      })
+
+      describe('Steps 3 and 4: resume in a new session', () => {
+        labelSeverity('critical')
+
+        it('A new session restores both appliances with every saved entry, including the manual version', async () => {
+          await resumeInFreshSession(applicationReference)
+
+          await openAppliance(partialA)
+          await verifyTaskStatuses(savedA)
+          await verifySavedEntries(nameA(), [
+            'testReports',
+            'instructionManualWithVersion',
+            'additionalConditions'
+          ])
+          await openAppliance(partialB)
+          await verifyTaskStatuses(savedB)
+          await verifySavedEntries(nameB(), ['permittedFuels'])
+        })
+
+        it('Negative: resumed forms still reject invalid input and keep what was saved', async () => {
+          await openAppliance(partialA)
+
+          await verifyResumedFormsStillValidate(nameA())
+
+          await verifyTaskStatuses(savedA)
+          await verifySavedEntries(nameA(), [
+            'testReports',
+            'instructionManualWithVersion',
+            'additionalConditions'
+          ])
+        })
+
+        it('Edit after resume: changed test results and a manual title at the 200-character limit are saved', async () => {
+          await openAppliance(partialA)
+
+          await editSavedTestResults(nameA(), EDITED_TEST_RESULTS)
+          await editSavedManualTitle(nameA(), longTitle)
+
+          await verifyTaskStatuses(savedA)
+          await saveApplianceAndLeave(applicationReference)
+        })
+
+        it('The edits survive another new session', async () => {
+          await resumeInFreshSession(applicationReference)
+
+          await openAppliance(partialA)
+          await verifySavedTestResults(nameA(), EDITED_TEST_RESULTS)
+          await verifySavedManual(nameA(), {
+            title: longTitle,
+            date: review.instructionManual.publicationDate,
+            version: VERSION_NAME
+          })
+        })
+
+        it('Negative: Continue is blocked while the appliances are undecided', async () => {
+          await verifyBlockedAtApplicationLevel()
+
+          await verifyDecisions([])
+        })
+      })
+
+      describe('Step 5: finish the remaining tasks and complete the application', () => {
+        labelSeverity('critical')
+
+        it('HETAS finishes the first appliance and accepts it', async () => {
+          await openAppliance(partialA)
+
+          await passEvidence(nameA(), 'technicalDrawings')
+          await passEvidence(nameA(), 'conformityMark')
+          await completeListingTask(nameA(), 'applianceDetails', partialA)
+          await completeListingTask(nameA(), 'permittedFuels', partialA)
+
+          await verifyTaskStatuses(COMPLETE_STATUSES)
+          await acceptReviewedAppliance({
+            applicationReference,
+            applianceName: nameA()
+          })
+        })
+
+        it('HETAS finishes the second appliance and accepts it', async () => {
+          await openAppliance(partialB)
+
+          await passEvidence(nameB(), 'testReports')
+          await passEvidence(nameB(), 'instructionManual')
+          await completeListingTask(nameB(), 'applianceDetails', partialB)
+          await completeListingTask(
+            nameB(),
+            'additionalConditions',
+            partialB
+          )
+
+          await verifyTaskStatuses(COMPLETE_STATUSES)
+          await acceptReviewedAppliance({
+            applicationReference,
+            applianceName: nameB()
+          })
+        })
+
+        it('Continue finishes the application, which is submitted with the right records', async () => {
           await finishApplicationAndVerifyRecords()
         })
       })
