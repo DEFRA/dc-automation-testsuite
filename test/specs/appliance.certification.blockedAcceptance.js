@@ -74,6 +74,11 @@ for (const application of applications) {
   describe(`EAFEA-376-E2E-005 Acceptance blocked then recovery (${application.id})`, function () {
     this.timeout(SUITE_TIMEOUT)
 
+    // A fresh browser per scenario: one long session can hang on a later scenario's form submission
+    before(async () => {
+      await browser.reloadSession()
+    })
+
     const { appliances } = application
     const accepted = appliances.filter(({ decision }) => decision === 'accept')
     const rejected = appliances.filter(({ decision }) => decision === 'reject')

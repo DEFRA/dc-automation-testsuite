@@ -52,5 +52,10 @@ export const KNOWN_DEFECTS = {
     id: 'KD-010',
     summary:
       'An appliance with some review tasks done still shows "Not started" on the application review page instead of "In progress"'
+  },
+  blockedMessageSingular: {
+    id: 'KD-011',
+    summary:
+      'The "Review is not complete" page says "a final decision on the appliance" when several appliances are undecided'
   }
 }

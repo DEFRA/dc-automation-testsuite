@@ -80,6 +80,14 @@ export async function getTaskStatuses() {
 const untouchedStatus = (task) =>
   task.startsWith('Review') ? 'Not reviewed' : 'Not completed'
 
+/** Every task done: evidence Passed, public listing Completed. */
+export const COMPLETE_STATUSES = Object.fromEntries(
+  ALL_TASKS.map((task) => [
+    task,
+    task.startsWith('Review') ? 'Passed' : 'Completed'
+  ])
+)
+
 /** Checks every task's status; tasks not named in `expected` must still be untouched. */
 export async function verifyTaskStatuses(expected) {
   const statuses = await getTaskStatuses()

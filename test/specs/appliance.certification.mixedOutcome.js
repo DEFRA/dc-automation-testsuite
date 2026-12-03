@@ -50,6 +50,11 @@ for (const application of applications) {
   describe(`EAFEA-376-E2E-003 Mixed accepted and rejected application outcome (${application.id})`, function () {
     this.timeout(SUITE_TIMEOUT)
 
+    // A fresh browser per scenario: one long session can hang on a later scenario's form submission
+    before(async () => {
+      await browser.reloadSession()
+    })
+
     const { appliances } = application
     const suitable = appliances.filter(({ decision }) => decision === 'accept')
     const unsuitable = appliances.filter(({ decision }) => decision === 'reject')

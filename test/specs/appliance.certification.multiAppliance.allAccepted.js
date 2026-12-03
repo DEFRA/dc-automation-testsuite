@@ -47,6 +47,11 @@ for (const [index, application] of applications.entries()) {
   describe(`EAFEA-376-E2E-002 Multi-appliance all accepted submission (${application.id})`, function () {
     this.timeout(SUITE_TIMEOUT)
 
+    // A fresh browser per scenario: one long session can hang on a later scenario's form submission
+    before(async () => {
+      await browser.reloadSession()
+    })
+
     const { appliances } = application
     const modelNames = appliances.map((appliance) => appliance.modelName)
     const applianceNames = []

@@ -51,6 +51,11 @@ for (const application of applications) {
   describe(`EAFEA-376-E2E-004 All appliances rejected, no government submission (${application.id})`, function () {
     this.timeout(SUITE_TIMEOUT)
 
+    // A fresh browser per scenario: one long session can hang on a later scenario's form submission
+    before(async () => {
+      await browser.reloadSession()
+    })
+
     const { appliances } = application
     const lastAppliance = appliances.at(-1)
     const beforeLast = appliances.slice(0, -1)

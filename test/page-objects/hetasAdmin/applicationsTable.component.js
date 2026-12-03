@@ -14,10 +14,11 @@ class ApplicationsTableComponent {
   // ===== SELECTORS =====
   //
 
-  // The prototype captions each table; the live admin puts the status in a heading above it
+  // The prototype captions each table; the live admin puts the status in a heading above it.
+  // An empty group has a message instead of a table, so the table must follow its own heading.
   get table() {
     return $(
-      `//table[.//caption[normalize-space(text())="${this.captionText}"]] | //h2[normalize-space(text())="${this.captionText}"]/following-sibling::table[1]`
+      `//table[.//caption[normalize-space(text())="${this.captionText}"]] | //h2[normalize-space(text())="${this.captionText}"]/following-sibling::table[1][preceding-sibling::h2[1][normalize-space(text())="${this.captionText}"]]`
     )
   }
 
@@ -82,7 +83,11 @@ class ApplicationsTableComponent {
     await expect(await this.getRow(applicationReference)).toBeDisplayed()
   }
 
+  // An empty status group renders a message instead of a table, so nothing can be listed
   async verifyApplicationNotListed(applicationReference) {
+    if (!(await this.table.isExisting())) {
+      return
+    }
     await expect(await this.getRow(applicationReference)).not.toExist()
   }
 }

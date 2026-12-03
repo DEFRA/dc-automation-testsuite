@@ -1,0 +1,80 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "three-appliances-mixed-progress",
+      "companyName": "TestCompany Save Resume Mixed Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "partial",
+          "decision": "accept",
+          "modelName": "SaveResumePartial",
+          "modelNumber": "5001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "accepted-early",
+          "decision": "accept",
+          "modelName": "SaveResumeEarly",
+          "modelNumber": "5002",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "9",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "untouched",
+          "decision": "reject",
+          "modelName": "SaveResumeUntouched",
+          "modelNumber": "5003",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "12",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    },
+    {
+      "id": "single-appliance-boundaries",
+      "companyName": "TestCompany Save Resume Single Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "boundary",
+          "decision": "accept",
+          "modelName": "SaveResumeBoundary",
+          "modelNumber": "5101",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "7",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}
