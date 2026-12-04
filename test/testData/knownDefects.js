@@ -33,15 +33,15 @@ export const KNOWN_DEFECTS = {
     summary:
       'The "Return to appliance applications" link on the review-complete page opens the review page of the finished application instead of the appliance applications list'
   },
-  rejectedApplianceDetailsError: {
+  applianceRecordDetailsError: {
     id: 'KD-007',
     summary:
-      'The Appliance details page of a rejected appliance record (rejected with or without a partial review) shows "Sorry, there is a problem with the service"'
+      'The Appliance details page of an appliance record (rejected, or accepted and amended or not) shows "Sorry, there is a problem with the service"'
   },
-  rejectedApplicationDetailsError: {
+  applicationRecordDetailsError: {
     id: 'KD-008',
     summary:
-      'The Application details page of a rejected appliance record (rejected with or without a partial review) shows "Sorry, there is a problem with the service"'
+      'The Application details page of an appliance record (rejected, or accepted and amended or not) shows "Sorry, there is a problem with the service"'
   },
   blockedReasonsAlwaysBoth: {
     id: 'KD-009',
@@ -57,5 +57,30 @@ export const KNOWN_DEFECTS = {
     id: 'KD-011',
     summary:
       'The "Review is not complete" page says "a final decision on the appliance" when several appliances are undecided'
+  },
+  modelNumberOptionalButRequired: {
+    id: 'KD-012',
+    summary:
+      'Check appliance details labels the model number "(optional)" but its Change screen rejects an empty value with "Enter the model number"'
+  },
+  negativeNominalOutputAccepted: {
+    id: 'KD-013',
+    summary:
+      'The nominal (thermal) output Change screen accepts a negative value such as -1 and saves it'
+  },
+  multifuelChangeNotSaved: {
+    id: 'KD-014',
+    summary:
+      'Save changes on the multifuel Change screen stays on the screen and saves nothing, so the summary still shows "Not provided"'
+  },
+  applianceTypeNotPreselected: {
+    id: 'KD-015',
+    summary:
+      "The appliance type Change screen does not preselect the appliance's current type"
+  },
+  variantDetailsPlural: {
+    id: 'KD-016',
+    summary:
+      'The variant details limit error reads "(1 characters too many)" instead of "(1 character too many)"'
   }
 }

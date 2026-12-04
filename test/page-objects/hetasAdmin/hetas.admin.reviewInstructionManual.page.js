@@ -98,6 +98,14 @@ class ReviewInstructionManualPage {
     }
   }
 
+  async isVersionYesSelected() {
+    return this.includeVersionYesRadio.isSelected()
+  }
+
+  async getVersion() {
+    return this.versionInput.getValue()
+  }
+
   async markAsPassed() {
     await this.markAsPassedButton.click()
   }
