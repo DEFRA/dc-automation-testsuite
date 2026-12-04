@@ -61,6 +61,14 @@ class CheckApplianceDetailsPage {
     )
   }
 
+  async verifyChangeLinkOffered(label) {
+    await expect(
+      $(
+        `//dt[normalize-space(text())="${label}"]/following-sibling::dd[contains(@class,"govuk-summary-list__actions")][1]//a`
+      )
+    ).toBeDisplayed()
+  }
+
   //
   // ===== NAVIGATION =====
   //

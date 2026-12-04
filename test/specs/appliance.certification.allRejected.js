@@ -330,7 +330,7 @@ for (const application of applications) {
         })
 
         // Registered here, not in a nested suite: Mocha runs nested suites after a suite's own tests
-        knownDefect(KNOWN_DEFECTS.rejectedApplianceDetailsError, async () => {
+        knownDefect(KNOWN_DEFECTS.applianceRecordDetailsError, async () => {
           await openRejectedRecord()
 
           await Record.verifyDetailPageOpens('Appliance details', {
@@ -339,7 +339,7 @@ for (const application of applications) {
           })
         })
 
-        knownDefect(KNOWN_DEFECTS.rejectedApplicationDetailsError, async () => {
+        knownDefect(KNOWN_DEFECTS.applicationRecordDetailsError, async () => {
           await openRejectedRecord()
 
           const label = `Application ${applicationReference} details`

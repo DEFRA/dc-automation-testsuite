@@ -118,6 +118,29 @@ export async function verifyPendingRecord({
   await History.verifyActionNotListed(historyActions.rejected)
 }
 
+/** Searching the records list for the name finds nothing, e.g. a name that was amended away. */
+export async function verifyRecordNotListed(modelName) {
+  await Records.open()
+  await Records.search(modelName)
+
+  await Records.verifyNoRecordsFound()
+}
+
+/** The record's Test results and Instruction manual pages are headed with the appliance's current name. */
+export async function verifyRecordSubpagesCarryName(modelName, applianceName) {
+  await findRecord(modelName)
+  await Records.viewByName(modelName)
+
+  await Record.verifyDetailPageOpens('Test results', {
+    path: '/test-results',
+    heading: `Test results for ${applianceName}`
+  })
+  await Record.verifyDetailPageOpens('Instruction manual', {
+    path: '/instruction-manual',
+    heading: `Instruction manual for ${applianceName}`
+  })
+}
+
 /** The application has left both the New and In progress lists. */
 export async function verifyApplicationClosed(applicationReference) {
   await Applications.open()
