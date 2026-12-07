@@ -62,6 +62,14 @@ class PermittedFuelPage {
     return this.burnsWoodYesRadio.isSelected()
   }
 
+  // 'Yes', 'No', or null while the question is unanswered
+  async getBurnsWoodAnswer() {
+    if (await this.burnsWoodYesRadio.isSelected()) {
+      return 'Yes'
+    }
+    return (await this.burnsWoodNoRadio.isSelected()) ? 'No' : null
+  }
+
   //
   // ===== ASSERTIONS =====
   //
