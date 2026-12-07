@@ -57,7 +57,7 @@ const FIELDS = {
     label: FIELD_LABELS.multifuel,
     question: 'a multifuel appliance?',
     enter: (value) => value && Change.selectMultifuel(value),
-    read: () => undefined,
+    read: () => Change.getMultifuelAnswer(),
     summary: (value) => ({ [FIELD_LABELS.multifuel]: value })
   }
 }
@@ -80,6 +80,15 @@ export async function verifySummary(expected) {
   for (const [label, value] of Object.entries(expected)) {
     expect(await ApplianceDetails.getApplianceDetail(label)).toBe(value)
   }
+}
+
+/** The values currently shown for the named summary rows. */
+export async function readSummary(labels) {
+  const summary = {}
+  for (const label of labels) {
+    summary[label] = await ApplianceDetails.getApplianceDetail(label)
+  }
+  return summary
 }
 
 /** Opens the field's Change screen from the summary and checks it is the right one. */
@@ -117,6 +126,19 @@ export async function verifyChangeScreenValue(
   await Change.cancel()
 
   await ApplianceDetails.verifyPageLoaded(applianceName)
+}
+
+/** What every Change screen shows, by field key; each is left via Cancel. */
+export async function readChangeScreens(applianceName) {
+  const values = {}
+  for (const fieldKey of Object.keys(FIELDS)) {
+    await openChangeScreen(fieldKey)
+    values[fieldKey] = await FIELDS[fieldKey].read()
+    await Change.cancel()
+
+    await ApplianceDetails.verifyPageLoaded(applianceName)
+  }
+  return values
 }
 
 /** Invalid input is rejected with its message and the saved value is unchanged. */

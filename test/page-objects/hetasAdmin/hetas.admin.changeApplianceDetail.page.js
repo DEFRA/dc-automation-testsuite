@@ -127,6 +127,14 @@ class ChangeApplianceDetailPage {
     await radio.click()
   }
 
+  // 'Yes', 'No', or null while neither is selected
+  async getMultifuelAnswer() {
+    if (await this.multifuelYesRadio.isSelected()) {
+      return 'Yes'
+    }
+    return (await this.multifuelNoRadio.isSelected()) ? 'No' : null
+  }
+
   async save() {
     await this.saveButton.click()
   }
