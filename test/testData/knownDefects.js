@@ -82,5 +82,15 @@ export const KNOWN_DEFECTS = {
     id: 'KD-016',
     summary:
       'The variant details limit error reads "(1 characters too many)" instead of "(1 character too many)"'
+  },
+  makeLiveError: {
+    id: 'KD-017',
+    summary:
+      '"Make appliance live on public list" on a hidden appliance record opens /change-display-status showing "Sorry, there is a problem with the service"'
+  },
+  publicListingNotFound: {
+    id: 'KD-018',
+    summary:
+      '"View public listing" on a live appliance record opens /appliance-list/{record id} in a new tab, which shows "Page not found" (404)'
   }
 }

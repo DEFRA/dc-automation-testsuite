@@ -20,6 +20,11 @@ class DevolvedAdminAltActionHistoryPage {
     return $('=Return to record')
   }
 
+  // The table shows 10 rows a page
+  get nextPageLink() {
+    return $('.govuk-pagination__next a')
+  }
+
   //
   // ===== HELPERS =====
   //
@@ -42,6 +47,33 @@ class DevolvedAdminAltActionHistoryPage {
     const rows = await this.table.$$('.//tbody/tr')
     return Promise.all(
       rows.map(async (row) => (await row.$('td').getText()).trim())
+    )
+  }
+
+  // Every row on every page in table order, so repeated actions are all seen
+  async getEntries() {
+    const entries = []
+    let hasNextPage = true
+    while (hasNextPage) {
+      entries.push(...(await this.getPageEntries()))
+      hasNextPage = await this.nextPageLink.isExisting()
+      if (hasNextPage) {
+        await this.nextPageLink.click()
+      }
+    }
+    return entries
+  }
+
+  async getPageEntries() {
+    const rows = Array.from(await this.table.$$('.//tbody/tr'))
+    return Promise.all(
+      rows.map(async (row) => {
+        const cells = Array.from(await row.$$('td'))
+        const [action, completedBy, date] = await Promise.all(
+          cells.slice(0, 3).map(async (cell) => (await cell.getText()).trim())
+        )
+        return { action, completedBy, date }
+      })
     )
   }
 
