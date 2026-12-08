@@ -50,9 +50,18 @@ class DevolvedAdminAltApplianceRecordDetailPage {
     return $('=Return to appliance records')
   }
 
+  // Only present while the record is live on the public list; a link or a button depending on the admin
+  get hideButton() {
+    return $(
+      '//*[self::a or self::button][starts-with(normalize-space(.), "Hide")]'
+    )
+  }
+
   // Only present on the hidden record detail variant
   get makeLiveButton() {
-    return $('=Make appliance live on public list')
+    return $(
+      '//*[self::a or self::button][normalize-space(.)="Make appliance live on public list"]'
+    )
   }
 
   //
@@ -108,6 +117,14 @@ class DevolvedAdminAltApplianceRecordDetailPage {
     await this.makeLiveButton.click()
   }
 
+  async openPublicListing() {
+    await this.publicListingLink.click()
+  }
+
+  async hide() {
+    await this.hideButton.click()
+  }
+
   async goBack() {
     await this.backLink.click()
   }
@@ -161,6 +178,23 @@ class DevolvedAdminAltApplianceRecordDetailPage {
     await expect(this.publicListingLink).not.toBeDisplayed()
   }
 
+  // Offered means shown and enabled: the controls are only usable while a country is certified
+  async verifyHideOffered(isOffered) {
+    if (isOffered) {
+      await expect(this.hideButton).toBeClickable()
+    } else {
+      await expect(this.hideButton).not.toBeClickable()
+    }
+  }
+
+  async verifyMakeLiveOffered(isOffered) {
+    if (isOffered) {
+      await expect(this.makeLiveButton).toBeClickable()
+    } else {
+      await expect(this.makeLiveButton).not.toBeClickable()
+    }
+  }
+
   // A rejected record is never sent to governments, so it carries no certification section
   async verifyNoCertificationDetails() {
     await expect(this.certificationTable).not.toExist()
@@ -182,8 +216,9 @@ class DevolvedAdminAltApplianceRecordDetailPage {
     await browser.back()
   }
 
+  // The resolved absolute URL: the href attribute itself is relative to the admin site
   async getPublicListingUrl() {
-    return this.publicListingLink.getAttribute('href')
+    return this.publicListingLink.getProperty('href')
   }
 
   async verifyDetailListed(label) {
