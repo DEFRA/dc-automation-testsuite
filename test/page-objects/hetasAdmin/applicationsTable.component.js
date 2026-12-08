@@ -75,6 +75,20 @@ class ApplicationsTableComponent {
     await row.$('a, button').click()
   }
 
+  // The text of the row's review control, e.g. "Start review" or "Continue review"
+  async getActionLabel(applicationReference) {
+    const row = await this.getRow(applicationReference)
+    return (await row.$('a, button').getText()).trim()
+  }
+
+  // An empty status group renders a message instead of a table, so it has no rows
+  async getRowCount() {
+    if (!(await this.table.isExisting())) {
+      return 0
+    }
+    return (await this.table.$$('.//tbody/tr')).length
+  }
+
   //
   // ===== ASSERTIONS =====
   //

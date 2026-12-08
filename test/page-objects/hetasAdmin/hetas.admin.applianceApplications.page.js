@@ -40,6 +40,22 @@ class ApplianceApplicationsPage {
     return this.inProgressTable.getReviewer(applicationReference)
   }
 
+  async getNotStartedActionLabel(applicationReference) {
+    return this.notStartedTable.getActionLabel(applicationReference)
+  }
+
+  async getInProgressActionLabel(applicationReference) {
+    return this.inProgressTable.getActionLabel(applicationReference)
+  }
+
+  async getNotStartedCount() {
+    return this.notStartedTable.getRowCount()
+  }
+
+  async getInProgressCount() {
+    return this.inProgressTable.getRowCount()
+  }
+
   async getNotStartedProducts(applicationReference) {
     return this.notStartedTable.getProductsForApplication(applicationReference)
   }
