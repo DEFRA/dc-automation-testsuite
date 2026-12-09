@@ -77,6 +77,34 @@ export async function verifyCertifiedDates(statuses) {
 }
 
 /**
+ * Each country's Date first certified column against what is expected of it: 'today' for a
+ * country just certified, 'none' for one never certified ("Not certified"), and 'unchanged' for
+ * one uncertified after being certified, which keeps the date it had. A same-day run cannot tell a
+ * new date from the old one, so 'today' checks the date is today's, in a valid format.
+ *
+ * @param {Record<string, 'today'|'none'|'unchanged'>} expected one entry per country
+ * @param {Record<string, string>} [previous] the date each country showed when last certified
+ */
+export async function verifyDatesFirstCertified(expected, previous = {}) {
+  for (const country of COUNTRIES) {
+    const date = await Record.getCountryCertifiedDate(country)
+    const kind = expected[country]
+
+    if (kind === 'today') {
+      expect(todayInUk()).toContain(date)
+    } else if (kind === 'none') {
+      expect(date).toBe(NOT_CERTIFIED_DATE)
+    } else if (kind === 'unchanged') {
+      expect(previous[country]).toBeDefined()
+      expect(previous[country]).not.toBe(NOT_CERTIFIED_DATE)
+      expect(date).toBe(previous[country])
+    } else {
+      throw new Error(`Unknown date expectation "${kind}" for ${country}`)
+    }
+  }
+}
+
+/**
  * The record is in the given overall state: its status and the public listing link. The Hide or
  * Make live control is offered only while a country is Certified, so a live record offers Hide, a
  * hidden one offers Make live, and neither is offered when no country is Certified.

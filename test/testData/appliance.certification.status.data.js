@@ -63,7 +63,7 @@ export const HISTORY = {
  * The country changes made on the first appliance, in order. Each states the status every
  * country should show afterwards, which also pins what a change must leave untouched.
  */
-const state = (england, scotland, wales, northernIreland) => ({
+export const state = (england, scotland, wales, northernIreland) => ({
   England: england,
   Scotland: scotland,
   Wales: wales,
