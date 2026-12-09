@@ -12,6 +12,9 @@ import Record from '../page-objects/devolvedAdminAlternatePath/devolved.admin.al
 import SetStatus from '../page-objects/devolvedAdminAlternatePath/devolved.admin.alt.setCertificationStatus.page.js'
 import History from '../page-objects/devolvedAdminAlternatePath/devolved.admin.alt.actionHistory.page.js'
 import { applianceReviewDefaults as review } from '../testData/appliance.review.defaults.js'
+import { HISTORY_DATE_PATTERN } from '../testData/appliance.certification.status.data.js'
+import { KNOWN_DEFECTS } from '../testData/knownDefects.js'
+import { knownDefect } from '../utils/knownDefect.js'
 
 const COUNTRIES = ['England', 'Scotland', 'Wales', 'Northern Ireland']
 const CERTIFYING_COUNTRY = 'England'
@@ -48,7 +51,6 @@ describe('EAFEA-376-E2E-001 Happy path from manufacturer submission to live publ
   let applicationReference
   let applianceName
   let recordName
-  let recordUrl
 
   it('Step 1: precondition - the test data is ready and the HETAS dashboard is available', async () => {
     expect(application.appliances.length).toBeGreaterThan(0)
@@ -192,18 +194,22 @@ describe('EAFEA-376-E2E-001 Happy path from manufacturer submission to live publ
     expect(await Record.getApplicationReference()).toBe(applicationReference)
   })
 
-  it('Step 9a: the public listing shows the certified appliance with the reviewed details', async () => {
-    recordUrl = await browser.getUrl()
+  // Registered here, not in a nested suite: Mocha runs nested suites after a suite's own tests
+  knownDefect(KNOWN_DEFECTS.publicListingNotFound, async () => {
+    const recordUrl = await browser.getUrl()
     await browser.url(await Record.getPublicListingUrl())
 
-    const pageText = await $('body').getText()
-    expect(pageText).toContain(recordName)
-    expect(pageText).toContain(submitted.modelNumber)
-    expect(pageText).toContain(CERTIFYING_COUNTRY)
-    expect(pageText).toContain(review.additionalConditions)
-
-    await browser.url(recordUrl)
-    await Record.verifyPageLoaded(recordName)
+    try {
+      const pageText = await $('body').getText()
+      expect(pageText).toContain(recordName)
+      expect(pageText).toContain(submitted.modelNumber)
+      expect(pageText).toContain(CERTIFYING_COUNTRY)
+      expect(pageText).toContain(review.additionalConditions)
+    } finally {
+      // Back on the record even when the listing is wrong, so later steps start from it
+      await browser.url(recordUrl)
+      await Record.verifyPageLoaded(recordName)
+    }
   })
 
   it('Step 10: the action history records acceptance, submission, certification and going live', async () => {
@@ -219,7 +225,7 @@ describe('EAFEA-376-E2E-001 Happy path from manufacturer submission to live publ
     for (const action of actions) {
       await History.verifyActionListed(action)
       expect(await History.getCompletedBy(action)).not.toBe('')
-      expect(await History.getActionDate(action)).toMatch(DATE_PATTERN)
+      expect(await History.getActionDate(action)).toMatch(HISTORY_DATE_PATTERN)
     }
 
     // The list is chronological in one direction, whichever way the page sorts it

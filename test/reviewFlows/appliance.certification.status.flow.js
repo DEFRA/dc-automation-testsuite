@@ -5,6 +5,7 @@ import {
   HISTORY,
   HISTORY_DATE_PATTERN,
   LIST_STATUS,
+  NOT_CERTIFIED_DATE,
   RECORD_STATE,
   SYSTEM_ACTOR
 } from '../testData/appliance.certification.status.data.js'
@@ -55,6 +56,23 @@ export async function openRecord(modelName) {
 export async function verifyCountryStatuses(expected) {
   for (const country of COUNTRIES) {
     await Record.verifyCountryStatus(country, expected[country])
+  }
+}
+
+/**
+ * Each country's Date first certified column: today's date for a Certified country and
+ * "Not certified" for one that is Awaiting decision or Uncertified.
+ *
+ * @param {Record<string, string>} statuses the status every country should show
+ */
+export async function verifyCertifiedDates(statuses) {
+  for (const country of COUNTRIES) {
+    const date = await Record.getCountryCertifiedDate(country)
+    if (statuses[country] === CERTIFIED) {
+      expect(todayInUk()).toContain(date)
+    } else {
+      expect(date).toBe(NOT_CERTIFIED_DATE)
+    }
   }
 }
 
