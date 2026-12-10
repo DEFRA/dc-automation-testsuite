@@ -1,0 +1,71 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "country-status-management",
+      "companyName": "TestCompany Country Status Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "status-journey",
+          "decision": "accept",
+          "modelName": "StatusJourney",
+          "modelNumber": "6001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "status-untouched",
+          "decision": "accept",
+          "modelName": "StatusUntouched",
+          "modelNumber": "6002",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "11",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "status-single-country",
+          "decision": "accept",
+          "modelName": "StatusSingle",
+          "modelNumber": "6003",
+          "applianceType": "Cooker",
+          "nominalOutput": "9",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "status-manual-hide",
+          "decision": "accept",
+          "modelName": "StatusManualHide",
+          "modelNumber": "6004",
+          "applianceType": "Pizza oven",
+          "nominalOutput": "7",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}

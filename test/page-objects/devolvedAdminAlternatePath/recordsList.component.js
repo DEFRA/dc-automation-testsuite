@@ -24,7 +24,7 @@ class RecordsListComponent {
   }
 
   get searchSubmitButton() {
-    return $('[data-test-id="submit-button"]')
+    return $('form button[type="submit"]')
   }
 
   // Only paragraph directly preceding the table
@@ -32,11 +32,9 @@ class RecordsListComponent {
     return $('//table/preceding-sibling::p[1]')
   }
 
-  // Scopes to the records table via its (visually hidden) caption
+  // The live admin's records table has no caption, and it is the only table on the page
   get table() {
-    return $(
-      `//table[.//caption[normalize-space(text())="${this.tableCaption}"]]`
-    )
+    return $('main table')
   }
 
   get nextPageLink() {
@@ -47,20 +45,31 @@ class RecordsListComponent {
   // ===== HELPERS =====
   //
 
-  // Checkbox ids are positional (filter, filter-1, filter-2...), so lookup is by value instead
+  // Matched on value or visible label, as the checkbox value is not guaranteed to be the label
   getStatusFilterCheckbox(status) {
-    return $(`input[name="filters"][value="${status}"]`)
+    return $(
+      `//input[@name="filters" and (@value="${status}" or following-sibling::label[normalize-space()="${status}"])]`
+    )
+  }
+
+  get noRecordsMessage() {
+    return $(
+      '//main//p[starts-with(normalize-space(.), "No ") and contains(normalize-space(.), "records found")]'
+    )
   }
 
   getPageLink(pageNumber) {
     return $(`.govuk-pagination__link[aria-label="Page ${pageNumber}"]`)
   }
 
-  // Record ID is rendered in a <td scope="row"> rather than a <th>, so rows are matched on that td
+  // Record ID is the first cell of its row
   async getRow(recordId) {
-    return this.table.$(
-      `.//td[@scope="row" and normalize-space(text())="${recordId}"]/parent::tr`
-    )
+    return this.table.$(`.//tr[td[1][normalize-space(.)="${recordId}"]]`)
+  }
+
+  // New records are only known by the name they were submitted with, not by their record ID
+  async getRowByName(name) {
+    return this.table.$(`.//tr[td[contains(normalize-space(.), "${name}")]]`)
   }
 
   //
@@ -76,9 +85,37 @@ class RecordsListComponent {
     await this.getStatusFilterCheckbox(status).click()
   }
 
+  async searchByStatus(keywords, status) {
+    await this.searchInput.setValue(keywords)
+    await this.filterByStatus(status)
+    await this.searchSubmitButton.click()
+  }
+
   async view(recordId) {
     const row = await this.getRow(recordId)
     await row.$('a').click()
+  }
+
+  async viewByName(name) {
+    const row = await this.getRowByName(name)
+    await row.$('a').click()
+  }
+
+  // Status of every row matching the name, so a record in an unexpected status is caught
+  async getStatusesByName(name) {
+    const rows = Array.from(
+      await this.table.$$(`.//tr[td[contains(normalize-space(.), "${name}")]]`)
+    )
+    return Promise.all(
+      rows.map(async (row) => (await row.$('.govuk-tag').getText()).trim())
+    )
+  }
+
+  async countRowsByName(name) {
+    const rows = await this.table.$$(
+      `.//tr[td[contains(normalize-space(.), "${name}")]]`
+    )
+    return rows.length
   }
 
   async goToNextPage() {
@@ -114,6 +151,23 @@ class RecordsListComponent {
 
   async verifyRecordListed(recordId) {
     await expect(await this.getRow(recordId)).toBeDisplayed()
+  }
+
+  async verifyNoRecordsFound() {
+    await expect(this.noRecordsMessage).toBeDisplayed()
+    await expect(this.table).not.toExist()
+  }
+
+  async verifyRecordListedByName(name) {
+    await expect(this.table).toExist({
+      message: `No records found when searching for "${name}"`
+    })
+    await expect(await this.getRowByName(name)).toBeDisplayed()
+  }
+
+  async verifyStatusByName(name, expectedStatus) {
+    const row = await this.getRowByName(name)
+    await expect(row.$('.govuk-tag')).toHaveText(expectedStatus)
   }
 
   async verifyRecordNotListed(recordId) {

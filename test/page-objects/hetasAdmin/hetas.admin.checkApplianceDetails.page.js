@@ -20,8 +20,11 @@ class CheckApplianceDetailsPage {
     return new SummaryListComponent()
   }
 
+  // A link in the prototype, a form submit button in the live admin
   get markAsCompletedLink() {
-    return $('a=Mark as completed')
+    return $(
+      '//*[self::a or self::button][normalize-space(.)="Mark as completed"]'
+    )
   }
 
   get cancelLink() {
@@ -56,6 +59,14 @@ class CheckApplianceDetailsPage {
     await expect(this.pageHeading).toHaveText(
       `Check appliance details for ${applianceName}`
     )
+  }
+
+  async verifyChangeLinkOffered(label) {
+    await expect(
+      $(
+        `//dt[normalize-space(text())="${label}"]/following-sibling::dd[contains(@class,"govuk-summary-list__actions")][1]//a`
+      )
+    ).toBeDisplayed()
   }
 
   //

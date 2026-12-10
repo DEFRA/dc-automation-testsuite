@@ -15,23 +15,23 @@ class ReviewTestReportsPage {
 
   // Dedicated, label-paired form field ids
   get ratedOutputInput() {
-    return $('#rated-output')
+    return $('#ratedOutput')
   }
 
   get testedOutputInput() {
-    return $('#tested-output')
+    return $('#testedOutputRated')
   }
 
   get testedOutputLowInput() {
-    return $('#tested-output-low')
+    return $('#testedOutputLow')
   }
 
   get smokeEmissionInput() {
-    return $('#smoke-emission')
+    return $('#smokeEmissionOutputRated')
   }
 
   get smokeEmissionLowInput() {
-    return $('#smoke-emission-low')
+    return $('#smokeEmissionOutputLow')
   }
 
   get markAsPassedButton() {
@@ -39,7 +39,9 @@ class ReviewTestReportsPage {
   }
 
   get markAsFailedLink() {
-    return $('a=Mark as failed')
+    return $(
+      '//*[self::a or self::button][normalize-space(.)="Mark as failed"]'
+    )
   }
 
   get cancelLink() {
@@ -62,6 +64,16 @@ class ReviewTestReportsPage {
     await this.testedOutputLowInput.setValue(testedOutputLow)
     await this.smokeEmissionInput.setValue(smokeEmission)
     await this.smokeEmissionLowInput.setValue(smokeEmissionLow)
+  }
+
+  async getTestResults() {
+    return {
+      ratedOutput: await this.ratedOutputInput.getValue(),
+      testedOutput: await this.testedOutputInput.getValue(),
+      testedOutputLow: await this.testedOutputLowInput.getValue(),
+      smokeEmission: await this.smokeEmissionInput.getValue(),
+      smokeEmissionLow: await this.smokeEmissionLowInput.getValue()
+    }
   }
 
   async markAsPassed() {

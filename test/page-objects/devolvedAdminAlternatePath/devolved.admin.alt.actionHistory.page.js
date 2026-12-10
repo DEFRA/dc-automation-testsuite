@@ -20,15 +20,18 @@ class DevolvedAdminAltActionHistoryPage {
     return $('=Return to record')
   }
 
+  // The table shows 10 rows a page
+  get nextPageLink() {
+    return $('.govuk-pagination__next a')
+  }
+
   //
   // ===== HELPERS =====
   //
 
-  // Action is rendered in a <td scope="row"> rather than a <th>, so rows are matched on that td
+  // The action is the first cell of its row (a td scope="row" in the prototype, a plain td live)
   async getRow(action) {
-    return this.table.$(
-      `.//td[@scope="row" and normalize-space(text())="${action}"]/parent::tr`
-    )
+    return this.table.$(`.//tr[td[1][normalize-space(.)="${action}"]]`)
   }
 
   //
@@ -37,6 +40,42 @@ class DevolvedAdminAltActionHistoryPage {
 
   async returnToRecord() {
     await this.returnToRecordLink.click()
+  }
+
+  // Actions in the order the table lists them
+  async getActions() {
+    // WDIO's element array overrides map() to return a promise, so it is copied to a plain array
+    const rows = Array.from(await this.table.$$('.//tbody/tr'))
+    return Promise.all(
+      rows.map(async (row) => (await row.$('td').getText()).trim())
+    )
+  }
+
+  // Every row on every page in table order, so repeated actions are all seen
+  async getEntries() {
+    const entries = []
+    let hasNextPage = true
+    while (hasNextPage) {
+      entries.push(...(await this.getPageEntries()))
+      hasNextPage = await this.nextPageLink.isExisting()
+      if (hasNextPage) {
+        await this.nextPageLink.click()
+      }
+    }
+    return entries
+  }
+
+  async getPageEntries() {
+    const rows = Array.from(await this.table.$$('.//tbody/tr'))
+    return Promise.all(
+      rows.map(async (row) => {
+        const cells = Array.from(await row.$$('td'))
+        const [action, completedBy, date] = await Promise.all(
+          cells.slice(0, 3).map(async (cell) => (await cell.getText()).trim())
+        )
+        return { action, completedBy, date }
+      })
+    )
   }
 
   async getCompletedBy(action) {
@@ -64,6 +103,10 @@ class DevolvedAdminAltActionHistoryPage {
 
   async verifyActionListed(action) {
     await expect(await this.getRow(action)).toBeDisplayed()
+  }
+
+  async verifyActionNotListed(action) {
+    await expect(await this.getRow(action)).not.toExist()
   }
 }
 

@@ -1,0 +1,50 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "cancel-changes",
+      "companyName": "TestCompany Cancel Changes Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "listing-not-started",
+          "decision": "accept",
+          "modelName": "CancelNotStarted",
+          "modelNumber": "5001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        },
+        {
+          "role": "listing-completed",
+          "decision": "accept",
+          "modelName": "CancelCompleted",
+          "modelNumber": "5002",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "11",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": true,
+          "certifiedAppliance": "Certified stove CS-200"
+        }
+      ]
+    }
+  ]
+}

@@ -19,11 +19,11 @@ class PermittedFuelPage {
   }
 
   get burnsWoodYesRadio() {
-    return $('#woodCS')
+    return $('#burnsWood')
   }
 
   get burnsWoodNoRadio() {
-    return $('#woodCS-2')
+    return $('#burnsWood-2')
   }
 
   get markAsCompletedButton() {
@@ -56,6 +56,18 @@ class PermittedFuelPage {
 
   async cancel() {
     await this.cancelLink.click()
+  }
+
+  async isBurnsWoodYesSelected() {
+    return this.burnsWoodYesRadio.isSelected()
+  }
+
+  // 'Yes', 'No', or null while the question is unanswered
+  async getBurnsWoodAnswer() {
+    if (await this.burnsWoodYesRadio.isSelected()) {
+      return 'Yes'
+    }
+    return (await this.burnsWoodNoRadio.isSelected()) ? 'No' : null
   }
 
   //

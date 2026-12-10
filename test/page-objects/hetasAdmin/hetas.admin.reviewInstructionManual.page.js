@@ -15,32 +15,32 @@ class ReviewInstructionManualPage {
   }
 
   get manualTitleInput() {
-    return $('#manual-title')
+    return $('#title')
   }
 
   get includeVersionYesRadio() {
-    return $('#enterVersionCS')
+    return $('#includeVersion')
   }
 
   get includeVersionNoRadio() {
-    return $('#enterVersionCS-2')
+    return $('#includeVersion-2')
   }
 
   // Only present in the DOM once "Yes" is selected - a GOV.UK conditional reveal
   get versionInput() {
-    return $('#conditional-version')
+    return $('#version')
   }
 
   get publicationDayInput() {
-    return $('#publication-date-day')
+    return $('#publicationDay')
   }
 
   get publicationMonthInput() {
-    return $('#publication-date-month')
+    return $('#publicationMonth')
   }
 
   get publicationYearInput() {
-    return $('#publication-date-year')
+    return $('#publicationYear')
   }
 
   get markAsPassedButton() {
@@ -48,11 +48,18 @@ class ReviewInstructionManualPage {
   }
 
   get markAsFailedLink() {
-    return $('a=Mark as failed')
+    return $(
+      '//*[self::a or self::button][normalize-space(.)="Mark as failed"]'
+    )
   }
 
   get cancelLink() {
     return $('a=Cancel')
+  }
+
+  // Tells the reviewer which appliance's public listing the details are published to
+  get publicListingNotice() {
+    return $('p*=These details will be published')
   }
 
   //
@@ -79,6 +86,26 @@ class ReviewInstructionManualPage {
     await this.publicationYearInput.setValue(year)
   }
 
+  async getManualTitle() {
+    return this.manualTitleInput.getValue()
+  }
+
+  async getPublicationDate() {
+    return {
+      day: await this.publicationDayInput.getValue(),
+      month: await this.publicationMonthInput.getValue(),
+      year: await this.publicationYearInput.getValue()
+    }
+  }
+
+  async isVersionYesSelected() {
+    return this.includeVersionYesRadio.isSelected()
+  }
+
+  async getVersion() {
+    return this.versionInput.getValue()
+  }
+
   async markAsPassed() {
     await this.markAsPassedButton.click()
   }
@@ -95,9 +122,17 @@ class ReviewInstructionManualPage {
   // ===== ASSERTIONS =====
   //
 
+  // The live admin's heading breaks the line before "for {appliance}"
   async verifyPageLoaded(applianceName) {
     await expect(this.pageHeading).toHaveText(
-      `Review instruction manuals for ${applianceName}`
+      `Review instruction manuals for ${applianceName}`,
+      { replace: [/\s+/g, ' '] }
+    )
+  }
+
+  async verifyPublicListingNotice(applianceName) {
+    await expect(this.publicListingNotice).toHaveText(
+      `These details will be published to the public listing for ${applianceName}.`
     )
   }
 

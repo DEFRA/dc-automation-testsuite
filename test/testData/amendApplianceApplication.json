@@ -1,0 +1,77 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "amend-manufacturer-data",
+      "companyName": "TestCompany Amend Details Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "amend-all",
+          "decision": "accept",
+          "modelName": "AmendAll",
+          "modelNumber": "4001",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false,
+          "amended": {
+            "modelName": "Amended All {id}",
+            "modelNumber": "A-2001/X",
+            "applianceType": "Boiler",
+            "variant": {
+              "isVariant": true,
+              "details": "Variant of the amended test stove"
+            },
+            "nominalOutput": "12.5"
+          }
+        },
+        {
+          "role": "amend-boundaries",
+          "decision": "accept",
+          "modelName": "AmendBoundaries",
+          "modelNumber": "4002",
+          "applianceType": "Independent boiler",
+          "nominalOutput": "9",
+          "multifuel": false,
+          "fuelToBurn": "Wood logs only",
+          "variantOfCertifiedAppliance": false,
+          "amended": {
+            "modelName": "Amended Boundary {id}",
+            "modelNumber": "B-3002",
+            "applianceType": "Cooker",
+            "variant": { "isVariant": false },
+            "nominalOutput": "30"
+          }
+        },
+        {
+          "role": "control",
+          "decision": "accept",
+          "modelName": "AmendControl",
+          "modelNumber": "4003",
+          "applianceType": "Inset appliance",
+          "nominalOutput": "11",
+          "multifuel": true,
+          "fuelToBurn": "Wood logs, smokeless coal, anthracite",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}
