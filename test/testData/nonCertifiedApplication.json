@@ -1,0 +1,38 @@
+{
+  "defaults": {
+    "basedInUk": true,
+    "address": {
+      "addressLine1": "AddressLine1",
+      "addressLine2": "AddressLine2",
+      "town": "Peterborough",
+      "county": "Cambridgeshire",
+      "postcode": "PE3 8FE"
+    },
+    "contact": {
+      "name": "Test Contact",
+      "emailAddress": "test.contact@example.com"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "non-certified-decisions",
+      "companyName": "TestCompany Non Certified Ltd.",
+      "contact": {
+        "phoneNumber": "07567654568"
+      },
+      "appliances": [
+        {
+          "role": "non-certified",
+          "decision": "accept",
+          "modelName": "NonCertified",
+          "modelNumber": "9101",
+          "applianceType": "Stove (roomheater)",
+          "nominalOutput": "5",
+          "multifuel": true,
+          "fuelToBurn": "coal,wood",
+          "variantOfCertifiedAppliance": false
+        }
+      ]
+    }
+  ]
+}

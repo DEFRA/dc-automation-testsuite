@@ -5,6 +5,7 @@ import {
   HISTORY,
   HISTORY_DATE_PATTERN,
   LIST_STATUS,
+  NOT_CERTIFIED_DATE,
   RECORD_STATE,
   SYSTEM_ACTOR
 } from '../testData/appliance.certification.status.data.js'
@@ -55,6 +56,51 @@ export async function openRecord(modelName) {
 export async function verifyCountryStatuses(expected) {
   for (const country of COUNTRIES) {
     await Record.verifyCountryStatus(country, expected[country])
+  }
+}
+
+/**
+ * Each country's Date first certified column: today's date for a Certified country and
+ * "Not certified" for one that is Awaiting decision or Uncertified.
+ *
+ * @param {Record<string, string>} statuses the status every country should show
+ */
+export async function verifyCertifiedDates(statuses) {
+  for (const country of COUNTRIES) {
+    const date = await Record.getCountryCertifiedDate(country)
+    if (statuses[country] === CERTIFIED) {
+      expect(todayInUk()).toContain(date)
+    } else {
+      expect(date).toBe(NOT_CERTIFIED_DATE)
+    }
+  }
+}
+
+/**
+ * Each country's Date first certified column against what is expected of it: 'today' for a
+ * country just certified, 'none' for one never certified ("Not certified"), and 'unchanged' for
+ * one uncertified after being certified, which keeps the date it had. A same-day run cannot tell a
+ * new date from the old one, so 'today' checks the date is today's, in a valid format.
+ *
+ * @param {Record<string, 'today'|'none'|'unchanged'>} expected one entry per country
+ * @param {Record<string, string>} [previous] the date each country showed when last certified
+ */
+export async function verifyDatesFirstCertified(expected, previous = {}) {
+  for (const country of COUNTRIES) {
+    const date = await Record.getCountryCertifiedDate(country)
+    const kind = expected[country]
+
+    if (kind === 'today') {
+      expect(todayInUk()).toContain(date)
+    } else if (kind === 'none') {
+      expect(date).toBe(NOT_CERTIFIED_DATE)
+    } else if (kind === 'unchanged') {
+      expect(previous[country]).toBeDefined()
+      expect(previous[country]).not.toBe(NOT_CERTIFIED_DATE)
+      expect(date).toBe(previous[country])
+    } else {
+      throw new Error(`Unknown date expectation "${kind}" for ${country}`)
+    }
   }
 }
 

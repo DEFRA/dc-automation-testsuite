@@ -63,7 +63,7 @@ export const HISTORY = {
  * The country changes made on the first appliance, in order. Each states the status every
  * country should show afterwards, which also pins what a change must leave untouched.
  */
-const state = (england, scotland, wales, northernIreland) => ({
+export const state = (england, scotland, wales, northernIreland) => ({
   England: england,
   Scotland: scotland,
   Wales: wales,
@@ -124,6 +124,37 @@ export const HIDDEN_CHANGES = [
 
 export const FIRST_CERTIFIED_COUNTRY = 'England'
 export const ALL_AWAITING = state(AWAITING, AWAITING, AWAITING, AWAITING)
+
+// Shown in Date first certified for a country that is Awaiting decision or Uncertified
+export const NOT_CERTIFIED_DATE = 'Not certified'
+
+/**
+ * Decisions on a Pending record, in order. Uncertifying a country hides the record and certifying
+ * one makes it Live; countries not yet decided stay Awaiting decision throughout.
+ */
+export const NON_CERTIFIED_CHANGES = [
+  {
+    country: 'England',
+    status: UNCERTIFIED,
+    description: 'the first decision is Uncertified',
+    expected: state(UNCERTIFIED, AWAITING, AWAITING, AWAITING),
+    recordState: 'hidden'
+  },
+  {
+    country: 'Scotland',
+    status: UNCERTIFIED,
+    description: 'a second Uncertified decision',
+    expected: state(UNCERTIFIED, UNCERTIFIED, AWAITING, AWAITING),
+    recordState: 'hidden'
+  },
+  {
+    country: 'Wales',
+    status: CERTIFIED,
+    description: 'the first Certified decision',
+    expected: state(UNCERTIFIED, UNCERTIFIED, CERTIFIED, AWAITING),
+    recordState: 'live'
+  }
+]
 
 /**
  * Third appliance, never hidden by hand (visible by default). With no country Certified the

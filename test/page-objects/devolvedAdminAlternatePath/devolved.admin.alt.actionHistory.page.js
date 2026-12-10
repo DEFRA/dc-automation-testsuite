@@ -44,7 +44,8 @@ class DevolvedAdminAltActionHistoryPage {
 
   // Actions in the order the table lists them
   async getActions() {
-    const rows = await this.table.$$('.//tbody/tr')
+    // WDIO's element array overrides map() to return a promise, so it is copied to a plain array
+    const rows = Array.from(await this.table.$$('.//tbody/tr'))
     return Promise.all(
       rows.map(async (row) => (await row.$('td').getText()).trim())
     )
